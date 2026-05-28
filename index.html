@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hledám motor 2.7 TDV6 – Range Rover / Discovery</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #111318;
+      --surface: #1a1d24;
+      --card: #20242f;
+      --border: #2d3244;
+      --accent: #e8922a;
+      --accent-dim: rgba(232,146,42,0.12);
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,0.1);
+      --red: #ef4444;
+      --text: #eef0f6;
+      --muted: #6b7494;
+      --dim: #3a4060;
+      --r: 10px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ─── HERO ─────────────────────────────── */
+    .hero {
+      background: linear-gradient(160deg, #1a1d24 0%, #111318 60%);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 20px 28px;
+      text-align: center;
+    }
+
+    .hero-icon { font-size: 40px; margin-bottom: 10px; }
+
+    .hero h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0 auto 22px;
+    }
+
+    /* ─── SEARCH ROW ────────────────────────── */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .search-row input {
+      flex: 1;
+      padding: 11px 14px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-row input:focus { border-color: var(--accent); }
+
+    .btn-all {
+      padding: 11px 20px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--r);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity .2s;
+    }
+    .btn-all:hover { opacity: .85; }
+
+    /* ─── MAIN ──────────────────────────────── */
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* ─── SECTION LABEL ─────────────────────── */
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── SITE CARDS ────────────────────────── */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .site-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .2s, transform .15s;
+      position: relative;
+    }
+    .site-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .site-card.checked { border-color: var(--green); opacity: .7; }
+    .site-card.checked .check-mark { display: flex; }
+
+    .check-mark {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      background: var(--green);
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #000;
+      font-weight: 700;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .site-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .site-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .site-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-open {
+      flex: 1;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: opacity .2s, background .2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-open-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-open-primary:hover { opacity: .85; }
+
+    .btn-done {
+      padding: 9px 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-done:hover { border-color: var(--green); color: var(--green); }
+    .site-card.checked .btn-done {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-dim);
+    }
+
+    /* ─── QUERY CHIPS ────────────────────────── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ─── TRACKER ─────────────────────────────── */
+    .tracker-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tracker-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tracker-input-row input {
+      flex: 1;
+      padding: 10px 13px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .tracker-input-row input:focus { border-color: var(--accent); }
+    .tracker-input-row input::placeholder { color: var(--dim); }
+
+    .btn-add {
+      padding: 10px 18px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-add:hover { border-color: var(--accent); color: var(--accent); }
+
+    .listing-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .listing-item {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .listing-item.hot { border-color: var(--accent); }
+    .listing-item.skip { opacity: .45; }
+
+    .listing-status {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .status-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .2s;
+      background: var(--surface);
+    }
+    .status-btn:hover { opacity: .75; }
+
+    .listing-body { flex: 1; min-width: 0; }
+
+    .listing-url {
+      font-size: 0.82rem;
+      color: var(--accent);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      max-width: 100%;
+    }
+    .listing-url:hover { text-decoration: underline; }
+
+    .listing-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .listing-note-input {
+      width: 100%;
+      padding: 4px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--dim);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+      margin-top: 4px;
+    }
+    .listing-note-input::placeholder { color: var(--dim); }
+    .listing-note-input:focus { border-color: var(--accent); }
+
+    .listing-delete {
+      background: none;
+      border: none;
+      color: var(--dim);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 1px;
+    }
+    .listing-delete:hover { color: var(--red); }
+
+    .empty-tracker {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: var(--card);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--r);
+    }
+
+    /* ─── TIPS ───────────────────────────────── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .tip-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+    }
+
+    .tip-icon { font-size: 22px; margin-bottom: 6px; }
+    .tip-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .tip-text { font-size: 0.79rem; color: var(--muted); line-height: 1.4; }
+
+    /* ─── RESPONSIVE ─────────────────────────── */
+    @media (max-width: 500px) {
+      .hero h1 { font-size: 1.2rem; }
+      .search-row { flex-direction: column; }
+      .btn-all { width: 100%; }
+      .sites-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── HERO ──────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-icon">🔧</div>
+  <h1>Hledám motor <span>2.7 TDV6</span></h1>
+  <p>Range Rover / Discovery 3–4 / Freelander 2 · diesel 2.7 (276DT) · prohledej všechna inzertní místa najednou</p>
+
+  <div class="search-row">
+    <input type="text" id="queryInput" value="motor 2.7 TDV6 range rover" />
+    <button class="btn-all" onclick="openAll()">Otevřít vše ↗</button>
+  </div>
+</div>
+
+<!-- ─── MAIN ───────────────────────────────────── -->
+<div class="main">
+
+  <!-- QUERY CHIPS -->
+  <div>
+    <div class="section-label">Časté dotazy</div>
+    <div class="chips">
+      <span class="chip active"  onclick="setChip(this,'motor 2.7 TDV6 range rover')">Motor 2.7 TDV6</span>
+      <span class="chip" onclick="setChip(this,'motor 276dt discovery')">276DT Discovery</span>
+      <span class="chip" onclick="setChip(this,'motor 2.7 diesel land rover freelander')">Freelander 2</span>
+      <span class="chip" onclick="setChip(this,'hlava motoru 2.7 tdv6')">Hlava motoru</span>
+      <span class="chip" onclick="setChip(this,'turbodmychadlo 2.7 tdv6 garrett')">Turbodmychadlo</span>
+      <span class="chip" onclick="setChip(this,'vstřikovač 2.7 tdv6 siemens')">Vstřikovače</span>
+      <span class="chip" onclick="setChip(this,'EGR ventil 2.7 tdv6')">EGR ventil</span>
+      <span class="chip" onclick="setChip(this,'převodovka range rover discovery 2.7')">Převodovka</span>
+    </div>
+  </div>
+
+  <!-- INZERTNÍ WEBY -->
+  <div>
+    <div class="section-label">Inzertní servery</div>
+    <div class="sites-grid" id="sitesGrid">
+      <!-- Naplní JS -->
+    </div>
+  </div>
+
+  <!-- TRACKER NALEZENÝCH INZERÁTŮ -->
+  <div>
+    <div class="section-label">Moje nalezené inzeráty</div>
+    <div class="tracker-area">
+      <div class="tracker-input-row">
+        <input type="text" id="listingUrl" placeholder="Vlož URL inzerátu (Ctrl+V)" />
+        <button class="btn-add" onclick="addListing()">+ Přidat</button>
+      </div>
+      <div class="listing-cards" id="listingCards"></div>
+    </div>
+  </div>
+
+  <!-- TIPY -->
+  <div>
+    <div class="section-label">Na co si dát pozor</div>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">🌡️</div>
+        <div class="tip-title">Prasknuté vložky</div>
+        <div class="tip-text">TDV6 2.7 trpí prasklými vložkami válců – ověř historii přehřátí a ptej se na průběh oleje.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">⚙️</div>
+        <div class="tip-title">Počet km na motoru</div>
+        <div class="tip-text">Ideálně pod 180 000 km. Ptej se na servisní knížku – alespoň fotku z posledního servisu.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔩</div>
+        <div class="tip-title">Kompletnost</div>
+        <div class="tip-text">Chtěj motor i s turby, vstřikovači a čerpadlem. Bez nich cena prudce roste.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💰</div>
+        <div class="tip-title">Reálná cena</div>
+        <div class="tip-text">Použitý motor: 8 000–25 000 Kč dle stavu. Pod 6 000 Kč bývá problém. Přes 30 000 Kč hledej dál.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🚗</div>
+        <div class="tip-title">Vhodné modely</div>
+        <div class="tip-text">Discovery 3 (2004–09), Discovery 4 (2009–16), Range Rover Sport (2005–09), Freelander 2 (2006–14).</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📞</div>
+        <div class="tip-title">Domluv prohlídku</div>
+        <div class="tip-text">Vždy zkontroluj motor osobně nebo pošli mechanika. Nákup naslepo je risk.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ─── DATA ──────────────────────────────────────────────
+  const SITES = [
+    {
+      name: "Bazoš.cz",
+      color: "#e84545",
+      desc: "Největší česká inzerce. Nejvíce nabídek od soukromníků.",
+      url: q => `https://auto.bazos.cz/?hledat=${enc(q)}&rubriky=auto&hloubka=14&Submit=Hledat`,
+    },
+    {
+      name: "Sauto.cz",
+      color: "#0070f3",
+      desc: "Autodíly i celá auta. Možnost filtrovat díly dle značky.",
+      url: q => `https://www.sauto.cz/hledani?query=${encodeURIComponent(q)}&category=5`,
+    },
+    {
+      name: "Tipcars.com",
+      color: "#f5a623",
+      desc: "Specializovaný portál na náhradní díly a veterány.",
+      url: q => `https://www.tipcars.com/nahradni-dily/?q=${enc(q)}`,
+    },
+    {
+      name: "Sbazar.cz",
+      color: "#7c4dff",
+      desc: "Bazarové zboží – najdeš tu i vzácnější díly od soukromníků.",
+      url: q => `https://www.sbazar.cz/hledej?q=${enc(q)}`,
+    },
+    {
+      name: "Avizo.cz",
+      color: "#2ecc71",
+      desc: "Inzertní portál s sekcí autodíly. Méně nabídek, ale jiné.",
+      url: q => `https://www.avizo.cz/hledani/?search_phrase=${enc(q)}&category_id=119`,
+    },
+    {
+      name: "Facebook Marketplace",
+      color: "#1877f2",
+      desc: "Lokální prodejci z okolí. Domluva přes Messenger. Nutný účet.",
+      url: q => `https://www.facebook.com/marketplace/search?query=${encodeURIComponent(q)}`,
+    },
+    {
+      name: "eBay.de",
+      color: "#e53238",
+      desc: "Německý eBay – velký výběr z celé Evropy, doprava do CZ.",
+      url: q => `https://www.ebay.de/sch/i.html?_nkw=${encodeURIComponent(q)}&_sacat=0`,
+    },
+    {
+      name: "Mobile.de",
+      color: "#003267",
+      desc: "Německá inzerce – také díly a vraky k rozebírání.",
+      url: q => `https://suchen.mobile.de/fahrzeuge/search.html?isSearchRequest=true&q=${encodeURIComponent(q)}`,
+    },
+  ];
+
+  function enc(q) { return q.replace(/ /g, '+'); }
+
+  // ─── RENDER SITES ──────────────────────────────────────
+  const checked = JSON.parse(localStorage.getItem('checked') || '{}');
+
+  function renderSites() {
+    const q = document.getElementById('queryInput').value.trim() || 'motor 2.7 TDV6 range rover';
+    const grid = document.getElementById('sitesGrid');
+    grid.innerHTML = SITES.map((s, i) => `
+      <div class="site-card ${checked[i] ? 'checked' : ''}" id="card-${i}">
+        <div class="check-mark">✓</div>
+        <div class="site-header">
+          <span class="site-dot" style="background:${s.color}"></span>
+          <span class="site-name">${s.name}</span>
+        </div>
+        <div class="site-desc">${s.desc}</div>
+        <div class="site-actions">
+          <a href="${s.url(q)}" target="_blank" rel="noopener" class="btn-open btn-open-primary"
+             onclick="markChecked(${i})">
+            Hledat ↗
+          </a>
+          <button class="btn-done" onclick="toggleChecked(${i})">
+            ${checked[i] ? '✓ Zkontrolováno' : 'Zkontrolováno'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function markChecked(i) {
+    checked[i] = true;
+    localStorage.setItem('checked', JSON.stringify(checked));
+    setTimeout(() => renderSites(), 300);
+  }
+
+  function toggleChecked(i) {
+    checked[i] = !checked[i];
+    localStorage.setItem('checked', JSON.stringify(checked));
+    renderSites();
+  }
+
+  // ─── OPEN ALL ──────────────────────────────────────────
+  function openAll() {
+    const q = document.getElementById('queryInput').value.trim() || 'motor 2.7 TDV6 range rover';
+    SITES.forEach((s, i) => {
+      setTimeout(() => {
+        window.open(s.url(q), '_blank');
+        markChecked(i);
+      }, i * 250);
+    });
+  }
+
+  // ─── CHIPS ─────────────────────────────────────────────
+  function setChip(el, q) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('queryInput').value = q;
+    renderSites();
+  }
+
+  document.getElementById('queryInput').addEventListener('input', () => renderSites());
+
+  // ─── TRACKER ───────────────────────────────────────────
+  let listings = JSON.parse(localStorage.getItem('listings') || '[]');
+
+  function saveListing() {
+    localStorage.setItem('listings', JSON.stringify(listings));
+  }
+
+  function addListing() {
+    const inp = document.getElementById('listingUrl');
+    const url = inp.value.trim();
+    if (!url) return;
+    listings.unshift({ url, note: '', status: 'new', id: Date.now() });
+    inp.value = '';
+    saveListing();
+    renderListings();
+  }
+
+  document.getElementById('listingUrl').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addListing();
+  });
+
+  function setStatus(id, status) {
+    const l = listings.find(x => x.id === id);
+    if (l) { l.status = l.status === status ? 'new' : status; }
+    saveListing();
+    renderListings();
+  }
+
+  function updateNote(id, val) {
+    const l = listings.find(x => x.id === id);
+    if (l) { l.note = val; saveListing(); }
+  }
+
+  function deleteListing(id) {
+    listings = listings.filter(x => x.id !== id);
+    saveListing();
+    renderListings();
+  }
+
+  function renderListings() {
+    const el = document.getElementById('listingCards');
+    if (!listings.length) {
+      el.innerHTML = `<div class="empty-tracker">Zatím žádné inzeráty. Zkopíruj URL zajímavého inzerátu a vlož sem.</div>`;
+      return;
+    }
+    el.innerHTML = listings.map(l => {
+      const cls = l.status === 'hot' ? 'hot' : l.status === 'skip' ? 'skip' : '';
+      const label = shortUrl(l.url);
+      return `
+        <div class="listing-item ${cls}">
+          <div class="listing-status">
+            <button class="status-btn" title="Zajímavý" onclick="setStatus(${l.id},'hot')"
+              style="${l.status==='hot'?'background:#e8922a;color:#000':''}">⭐</button>
+            <button class="status-btn" title="Přeskočit" onclick="setStatus(${l.id},'skip')"
+              style="${l.status==='skip'?'background:#3a4060':''}">✕</button>
+          </div>
+          <div class="listing-body">
+            <a href="${escHtml(l.url)}" target="_blank" rel="noopener" class="listing-url">${escHtml(label)}</a>
+            <input
+              class="listing-note-input"
+              type="text"
+              placeholder="Poznámka (cena, stav, kontakt…)"
+              value="${escHtml(l.note)}"
+              onchange="updateNote(${l.id}, this.value)"
+            />
+          </div>
+          <button class="listing-delete" onclick="deleteListing(${l.id})" title="Smazat">×</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function shortUrl(url) {
+    try {
+      const u = new URL(url);
+      return u.hostname + u.pathname.slice(0, 40) + (u.pathname.length > 40 ? '…' : '');
+    } catch { return url.slice(0, 60); }
+  }
+
+  function escHtml(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ─── INIT ──────────────────────────────────────────────
+  renderSites();
+  renderListings();
+</script>
+</body>
+</html>
